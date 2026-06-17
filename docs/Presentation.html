@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real-Time Shop Floor Labour Tracking & Costing System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121824;
+      --primary: #0ea5e9;
+      --success: #10b981;
+      --warning: #f97316;
+      --text: #f8fafc;
+      --text-sec: #94a3b8;
+      --border: #1e293b;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Presentation Slide System */
+    .slider-container {
+      position: relative;
+      flex-grow: 1;
+      width: 100vw;
+      height: 100%;
+    }
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem 6rem;
+      opacity: 0;
+      transform: translateX(100px);
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      background: radial-gradient(circle at top right, rgba(14, 165, 233, 0.05), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.05), transparent 45%);
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-100px);
+    }
+    
+    /* Slide Typography & Layouts */
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3.5rem;
+      background: linear-gradient(135deg, var(--primary), #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+      text-align: center;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+    h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      width: 100%;
+      max-width: 900px;
+    }
+    p.subtitle {
+      font-size: 1.3rem;
+      color: var(--text-sec);
+      text-align: center;
+      max-width: 700px;
+      line-height: 1.5;
+    }
+    .content-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 900px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    
+    /* Grid Helpers for slides content */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      width: 100%;
+    }
+    .list-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 1rem;
+      align-items: flex-start;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+    .icon-bullet {
+      background: rgba(14, 165, 233, 0.15);
+      color: var(--primary);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    
+    /* Presentation Navigation Controls */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 6rem;
+      background: #090c12;
+      border-top: 1px solid var(--border);
+      z-index: 100;
+    }
+    .btn-control {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .btn-control:hover {
+      background: var(--border);
+      color: var(--primary);
+    }
+    .progress-dots {
+      display: flex;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #334155;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dot.active {
+      background: var(--primary);
+      width: 24px;
+      border-radius: 10px;
+    }
+    
+    /* Math Formula styling */
+    .formula-box {
+      background: #090c12;
+      border-left: 4px solid var(--success);
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 1.1rem;
+      margin: 10px 0;
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slider-container">
+    
+    <!-- Slide 1: Title -->
+    <div class="slide active">
+      <div style="font-size: 5rem; margin-bottom: 1.5rem;">⚙️</div>
+      <h1>Labour Tracking & Costing System</h1>
+      <p class="subtitle">Real-Time Shop Floor Operations, Resource Utilization & Cost Controls for Modern Manufacturing</p>
+      <p style="margin-top: 3rem; font-size: 0.9rem; color: var(--text-sec);">Press Space/Arrow Keys to navigate</p>
+    </div>
+
+    <!-- Slide 2: Objectives -->
+    <div class="slide">
+      <h2>Project Objectives</h2>
+      <div class="content-box">
+        <div class="list-item">
+          <div class="icon-bullet">1</div>
+          <div>
+            <strong>Eliminate Excel Vulnerabilities</strong>
+            <p style="color: var(--text-sec); font-size: 0.95rem; margin-top: 4px;">Replace manual, retrospective paper logs and Excel entries with instant digital check-ins.</p>
+          </div>
+        </div>
+        <div class="list-item">
+          <div class="icon-bullet">2</div>
+          <div>
+            <strong>Capture Actual Manhours</strong>
+            <p style="color: var(--text-sec); font-size: 0.95rem; margin-top: 4px;">Utilize Start Job / Stop Job workflows to capture exact seconds spent per order category.</p>
+          </div>
+        </div>
+        <div class="list-item">
+          <div class="icon-bullet">3</div>
+          <div>
+            <strong>Live Cost Controls</strong>
+            <p style="color: var(--text-sec); font-size: 0.95rem; margin-top: 4px;">Perform real-time calculations using dynamic labor category wages to monitor variances immediately.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Technical Stack -->
+    <div class="slide">
+      <h2>Technical System Architecture</h2>
+      <div class="content-box grid-2">
+        <div>
+          <h3 style="color: var(--primary); margin-bottom: 1rem; font-family: Outfit;">Backend Services</h3>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px;">
+            <li>🟢 <strong>Node.js + Express.js API</strong>: REST routes</li>
+            <li>🔑 <strong>JWT Security</strong>: Role-Based RBAC controls</li>
+            <li>🗄️ <strong>Postgres Database</strong>: SQLite config for dev</li>
+            <li>🛡️ <strong>Audit Logging</strong>: Track admin & supervisor actions</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="color: var(--success); margin-bottom: 1rem; font-family: Outfit;">User Interfaces</h3>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px;">
+            <li>⚛️ <strong>Vite React Web Dashboard</strong>: Live chart trends</li>
+            <li>📱 <strong>Flutter Mobile App</strong>: supervisor utility</li>
+            <li>💾 <strong>Offline Queue Sync</strong>: SQLite cache storage</li>
+            <li>🖨️ <strong>Reports Engine</strong>: Excel CSV and print PDFs</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Real-time Workflow -->
+    <div class="slide">
+      <h2>Real-Time Tracking Workflow</h2>
+      <div class="content-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; text-align: center;">
+          <div style="flex: 1; padding: 1rem; background: #090c12; border-radius: 8px;">
+            <div style="font-size: 2rem;">👷</div>
+            <h4 style="margin-top: 8px;">1. Deploy & Select</h4>
+            <p style="font-size: 0.8rem; color: var(--text-sec); margin-top: 4px;">Supervisor inputs SO, category, and personnel counts.</p>
+          </div>
+          <div style="font-size: 1.5rem; color: var(--primary);">➡️</div>
+          <div style="flex: 1; padding: 1rem; background: #090c12; border-radius: 8px;">
+            <div style="font-size: 2rem; color: var(--primary);">⏱️</div>
+            <h4 style="margin-top: 8px;">2. Click START</h4>
+            <p style="font-size: 0.8rem; color: var(--text-sec); margin-top: 4px;">System creates transaction, records timestamp, triggers clock.</p>
+          </div>
+          <div style="font-size: 1.5rem; color: var(--primary);">➡️</div>
+          <div style="flex: 1; padding: 1rem; background: #090c12; border-radius: 8px;">
+            <div style="font-size: 2rem; color: var(--success);">⏹️</div>
+            <h4 style="margin-top: 8px;">3. Click STOP</h4>
+            <p style="font-size: 0.8rem; color: var(--text-sec); margin-top: 4px;">Captures stop timestamp, computes hours, and assigns costs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Calculation Logic -->
+    <div class="slide">
+      <h2>Costing Calculation Logic</h2>
+      <div class="content-box">
+        <p style="color: var(--text-sec); margin-bottom: 1.5rem;">Calculations execute instantaneously in database triggers or REST endpoints:</p>
+        
+        <div class="formula-box">
+          Duration = Stop Time - Start Time (computed in decimal hours)
+        </div>
+        <div class="formula-box" style="border-color: var(--primary);">
+          Manhours = Number of Deployed Personnel * Duration
+        </div>
+        <div class="formula-box" style="border-color: var(--warning);">
+          Labour Cost = Manhours * Category Hourly Wage Rate
+        </div>
+
+        <p style="margin-top: 1.5rem; font-size: 0.95rem;">
+          <strong>Example:</strong> 2 Machinist Welder workers log <strong>2.25 hours</strong>. 
+          Rate = ₹300/hr.<br>
+          Manhours = $2 \times 2.25 = 4.50\text{ man-hrs}$. 
+          Cost = $4.50 \times \text{₹}300 = \text{₹}1,350.00$.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 6: Management Dashboards -->
+    <div class="slide">
+      <h2>Management Dashboards & KPIs</h2>
+      <div class="content-box grid-2">
+        <div>
+          <h3 style="color: var(--warning); margin-bottom: 1rem; font-family: Outfit;">KPI Metrics Tracked</h3>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem;">
+            <li>📊 <strong>Planned vs Actual Cost Variance</strong></li>
+            <li>⏱️ <strong>Planned vs Actual Manhours Limit</strong></li>
+            <li>⚡ <strong>Overall Labor Efficiency (%)</strong></li>
+            <li>📁 <strong>Active Open vs Completed SO lists</strong></li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="color: var(--primary); margin-bottom: 1rem; font-family: Outfit;">Analytics Visualization</h3>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem;">
+            <li>📈 <strong>Line Chart</strong>: Daily utilization trends</li>
+            <li>📊 <strong>Grouped Bar</strong>: SO-wise budget overruns</li>
+            <li>🍕 <strong>Donut Chart</strong>: Department cost splits</li>
+            <li>📉 <strong>Horizontal Bar</strong>: Category manhours loading</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Future Scalability -->
+    <div class="slide">
+      <h2>Future Enhancements & Scalability</h2>
+      <div class="content-box">
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 1.05rem;">
+          <li>📦 <strong>Material Consumption Tracking</strong>: Combine labor + raw materials for true product margins.</li>
+          <li>🎟️ <strong>Physical QR Code Scans</strong>: Print slips for operators to scan cards with mobile devices.</li>
+          <li>🎙️ <strong>Voice-to-Text Remarks</strong>: Dictate job remarks directly on the shop floor.</li>
+          <li>🔌 <strong>ERP Integration</strong>: Direct connections to SAP, Oracle, or Tally systems.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer controls -->
+  <div class="controls">
+    <button class="btn-control" id="prevBtn">Previous</button>
+    <div class="progress-dots" id="dotsContainer"></div>
+    <button class="btn-control" id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dotsContainer');
+    
+    let currentSlide = 0;
+
+    // Create progress dots
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.classList.add('dot');
+      if (idx === 0) dot.classList.add('active');
+      dot.addEventListener('click', () => goToSlide(idx));
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = document.querySelectorAll('.dot');
+
+    function updateSlides() {
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'prev');
+        if (idx === currentSlide) {
+          slide.classList.add('active');
+        } else if (idx < currentSlide) {
+          slide.classList.add('prev');
+        }
+      });
+
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentSlide);
+      });
+    }
+
+    function goToSlide(idx) {
+      currentSlide = idx;
+      updateSlides();
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        updateSlides();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlides();
+      }
+    }
+
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
+
+    // Keyboard controls
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+  </script>
+</body>
+</html>

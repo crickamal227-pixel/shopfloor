@@ -1,0 +1,24 @@
+name: labour_tracking_app
+description: "Real-Time Shop Floor Labour Tracking & Costing Android Mobile App"
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  http: ^1.2.1               # API communications
+  provider: ^6.1.2           # State management
+  sqflite: ^2.3.2            # Local sqlite store for offline capability
+  path: ^1.9.0               # Path construction
+  shared_preferences: ^2.2.3 # Securely cache JWT tokens
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
